@@ -2,7 +2,9 @@
 
 A modular, portable **Neovim 0.12+** configuration built for **Arch Linux** using Neovim's native **`vim.pack`** plugin manager, the **`mini.nvim`** ecosystem, native **`vim.lsp`**, **`nvim-treesitter`** (`main` branch), and a self-contained `lua/productivity/` suite.
 
-> **Important:** Make sure there is no personal data, machine-specific path, or credential anywhere in this repository before pushing to a public remote. All examples in this handbook use generic placeholders such as `<your-username>`, `<your-repo-url>`, and `~/Projects/...`.
+- **Repository:** [https://github.com/Abhishek170305/Nvim-config-Arch.git](https://github.com/Abhishek170305/Nvim-config-Arch.git)
+
+> **Privacy note:** The repository URL below is the public GitHub URL supplied for this configuration, so it includes the public GitHub account name. Do not add private machine paths, logs, credentials, API keys, database passwords, or private files to this repository. Example project paths are generic.
 
 ---
 
@@ -128,21 +130,24 @@ This configuration turns stock Neovim 0.12 into a fast, keyboard-driven IDE with
 
 ## 3. Complete Installation Guide (Arch Linux)
 
+> **Command style:** The steps below use ordinary commands such as `cd`, `cp`, `mv`, `mkdir`, `pacman`, and `git`. If a backup path already exists, choose a new backup name before running `cp` or `mv`. Do not run a delete command unless you understand exactly which folder it affects.
+
 ### Quick Install
 
 If you already have a working Arch Linux desktop and just want the core setup fast:
 
 ```bash
-# 1. Back up any existing Neovim config (safe, non-destructive)
-[ -e ~/.config/nvim ] && mv ~/.config/nvim ~/.config/nvim.backup.$(date +%Y%m%d-%H%M%S)
+# 1. If you already have a Neovim config, move it to a backup.
+# Skip this command if ~/.config/nvim does not exist.
+mv ~/.config/nvim ~/.config/nvim.backup
 
-# 2. Install Neovim and core dependencies from Arch official repos
+# 2. Install Neovim and the required system tools.
 sudo pacman -S --needed neovim git ripgrep fd unzip tar curl base-devel tree-sitter-cli clang
 
-# 3. Clone this repository
-git clone <your-repo-url> ~/.config/nvim
+# 3. Clone this configuration.
+git clone https://github.com/Abhishek170305/Nvim-config-Arch.git ~/.config/nvim
 
-# 4. Start Neovim (vim.pack installs plugins from nvim-pack-lock.json; Treesitter compiles parsers)
+# 4. Start Neovim. Plugins and Treesitter parsers install on first launch.
 nvim
 ```
 
@@ -155,16 +160,21 @@ nvim
 Never overwrite an existing configuration without a backup. If you also want a clean plugin/state slate, back up `~/.local/share/nvim` and `~/.local/state/nvim` as well:
 
 ```bash
-TS=$(date +%Y%m%d-%H%M%S)
-[ -e ~/.config/nvim ] && cp -a ~/.config/nvim ~/.config/nvim.backup.$TS
-[ -e ~/.local/share/nvim ] && cp -a ~/.local/share/nvim ~/.local/share/nvim.backup.$TS
-[ -e ~/.local/state/nvim ] && cp -a ~/.local/state/nvim ~/.local/state/nvim.backup.$TS
+# Run this only if your current config folder exists.
+cp -r ~/.config/nvim ~/.config/nvim.backup
 ```
 
-Then remove or move aside the active `~/.config/nvim` directory before cloning:
+If you also want to keep your installed plugins and Neovim state, copy those folders too. Skip either command if that folder does not exist:
 
 ```bash
-[ -e ~/.config/nvim ] && rm -rf ~/.config/nvim
+cp -r ~/.local/share/nvim ~/.local/share/nvim.backup
+cp -r ~/.local/state/nvim ~/.local/state/nvim.backup
+```
+
+Now move the old config out of the way before cloning. Skip this if you already moved it above:
+
+```bash
+mv ~/.config/nvim ~/.config/nvim.old
 ```
 
 *(If something fails later, see [Backup and Recovery](#13-backup-and-recovery) to restore immediately.)*
@@ -174,16 +184,7 @@ Then remove or move aside the active `~/.config/nvim` directory before cloning:
 All of the following exist in the official Arch Linux repositories (`core` / `extra`):
 
 ```bash
-sudo pacman -S --needed \
-  neovim \
-  git \
-  ripgrep \
-  fd \
-  unzip \
-  tar \
-  curl \
-  base-devel \
-  tree-sitter-cli
+sudo pacman -S --needed neovim git ripgrep fd unzip tar curl base-devel tree-sitter-cli
 ```
 
 Also install a system clipboard helper so `vim.opt.clipboard:append("unnamedplus")` works with your display server:
@@ -199,7 +200,7 @@ sudo pacman -S --needed xclip
 Verify Neovim is `0.12.0` or newer:
 
 ```bash
-nvim --version | head -n 2
+nvim --version
 ```
 
 #### Step 3: Install Language Toolchains by Category
@@ -297,7 +298,7 @@ If you avoid AUR and Mason for Java tools:
 #### Step 4: Clone and Launch for the First Time
 
 ```bash
-git clone <your-repo-url> ~/.config/nvim
+git clone https://github.com/Abhishek170305/Nvim-config-Arch.git ~/.config/nvim
 nvim
 ```
 
@@ -321,7 +322,7 @@ Run the following inside Neovim:
 Verify:
 - `:ProductivityHealth` shows all 9 modules (`finder`, `terminal`, `editing`, `quickfix`, `formatting`, `folding`, `git`, `lsp_extra`, `session`) as `loaded`.
 - `:checkhealth vim.pack` and `:checkhealth nvim-treesitter` report no critical errors.
-- `git -C ~/.config/nvim status` shows a clean working tree (plugins live outside `~/.config/nvim` in `~/.local/share/nvim`).
+- `git status` shows a clean working tree (run it after `cd ~/.config/nvim`). Plugins live outside `~/.config/nvim`, in `~/.local/share/nvim`.
 
 ---
 
@@ -335,7 +336,7 @@ When setting up a brand-new Arch Linux laptop from scratch:
    ```
 2. **Clone this repository:**
    ```bash
-   git clone <your-repo-url> ~/.config/nvim
+   git clone https://github.com/Abhishek170305/Nvim-config-Arch.git ~/.config/nvim
    ```
 3. **Install your language tools** (via `pacman`, AUR, `pipx`, `npm`, `go`, or `:Mason` after starting Neovim).
 4. **Start Neovim:**
@@ -345,11 +346,11 @@ When setting up a brand-new Arch Linux laptop from scratch:
    `vim.pack` automatically clones the plugins listed in `lua/pack.lua` at the exact commits recorded in [`nvim-pack-lock.json`](nvim-pack-lock.json).
 5. **Restart once** (`<leader>re` or `:restart`) after initial plugin/Treesitter installation completes.
 6. **Verify every subsystem:**
-   - **Lockfile:** Run `git -C ~/.config/nvim diff -- nvim-pack-lock.json` (should be empty unless you intentionally added/updated plugins).
-   - **Installed plugins:** `:lua vim.pack.update(nil, { offline = true })` (or inspect `~/.local/share/nvim/site/pack/core/opt/`).
+   - **Lockfile:** Run `cd ~/.config/nvim`, then `git diff -- nvim-pack-lock.json`. It should be empty unless you intentionally changed plugin versions.
+   - **Installed plugins:** Run `:ProductivityHealth` and `:checkhealth vim.pack` inside Neovim. You can also look inside `~/.local/share/nvim/site/pack/core/opt/`.
    - **LSP servers:** Open a source file and run `:LspExtraStatus` and `:checkhealth vim.lsp`.
    - **Formatters:** Open a source file and run `:FormatInfo`.
-   - **Treesitter parsers:** Run `:checkhealth nvim-treesitter` or `:lua =vim.treesitter.language.inspect("cpp")`.
+   - **Treesitter parsers:** Run `:checkhealth nvim-treesitter`.
    - **External commands:** Run `:ProductivityHealth` to see `installed` vs `missing` for all 17 tracked CLI binaries.
 
 ### What Is Synced via Git vs. What Remains Local
@@ -937,7 +938,6 @@ You can run Neovim's `:!command` using `%` (current file) and `%:r` (current fil
 ### Verifying & Adding LSP Servers
 
 - **Check attached clients & optional binaries:** `:LspExtraStatus` (or `<leader>lI`) or `:checkhealth vim.lsp`.
-- **Inspect raw attached client object:** `:lua =vim.lsp.get_clients({ bufnr = 0 })`
 - **Enable optional servers after installing via Mason mid-session:** `:LspExtraEnable`
 - **Register a server not yet enabled** (e.g. `ts_ls`, `bashls`, `yamlls`, `jsonls`):
   1. Ensure the binary is installed (via `pacman`, `npm`, or `:Mason`).
@@ -975,13 +975,13 @@ This configuration uses Neovim 0.12's **built-in `vim.pack`** plugin manager (`:
 ### Common `vim.pack` Operations
 
 1. **Add a plugin permanently:**
-   Add its Git URL (or `{ src = "...", branch = "...", version = "..." }` table) inside `vim.pack.add({ ... })` in [`lua/pack.lua`](lua/pack.lua#L1-L9), add its `require(...).setup()` below, and restart Neovim (`<leader>re`). `vim.pack` installs it and updates `nvim-pack-lock.json`.
+   Open `lua/pack.lua`, add the plugin's Git URL inside the existing `vim.pack.add({ ... })` list, add its `require(...).setup()` configuration below, save the file, and restart Neovim (`<leader>re`). `vim.pack` installs it and updates `nvim-pack-lock.json`.
 2. **Test a plugin temporarily:**
-   Run `:PackAdd https://github.com/<owner>/<repo>` (or `:lua vim.pack.add({ "https://github.com/<owner>/<repo>" })`). Note that unless you also add it to `lua/pack.lua`, it won't auto-load after a restart; remove it afterward with `:PackDel <plugin-name>`.
+   Run `:PackAdd https://github.com/<owner>/<repo>`. Unless you also add it to `lua/pack.lua`, it will not be part of your permanent configuration. Remove it with `:PackDel <plugin-name>` when finished.
 3. **Add plugin dependencies:**
    Include the dependency repository URL in the same `vim.pack.add({ ... })` list before configuring the dependent plugin (just as `friendly-snippets` and `mini.nvim` are both listed in `lua/pack.lua`).
 4. **Update all plugins:**
-   Run `:PackUpdate` (or `:lua vim.pack.update()`). Neovim opens a confirmation tab showing pending commits:
+   Run `:PackUpdate`. Neovim opens a confirmation tab showing pending commits:
    - Execute `:w` (`:write`) in the confirmation buffer to apply updates and update `nvim-pack-lock.json`.
    - Execute `:q` (`:quit`) to discard updates.
    - Restart Neovim (`<leader>re`) to load updated code.
@@ -994,219 +994,8 @@ This configuration uses Neovim 0.12's **built-in `vim.pack`** plugin manager (`:
 7. **Revert a broken plugin update:**
    1. Restore the lockfile from Git:
       ```bash
-      git -C ~/.config/nvim checkout HEAD -- nvim-pack-lock.json
+      cd ~/.config/nvim
+      git restore nvim-pack-lock.json
       ```
    2. Restart Neovim (`<leader>re`).
-   3. Run `:lua vim.pack.update({ "<plugin-name>" }, { offline = true, target = "lockfile" })`, review, and `:w` to confirm.
-8. **Inspect installed plugins (offline):**
-   Run `:lua vim.pack.update(nil, { offline = true })` (navigate with `[[` / `]]` or `gO`).
-9. **Synchronize plugins across devices:**
-   Commit and push `lua/pack.lua` + `nvim-pack-lock.json` on Device A; pull on Device B and run `:restart`, then `:lua vim.pack.update(nil, { target = "lockfile" })` (and `:PackDel` any removed plugin).
-
----
-
-## 11. Git Workflow
-
-Keep your Neovim configuration under clean version control across machines:
-
-1. **Clone onto a machine:**
-   ```bash
-   git clone <your-repo-url> ~/.config/nvim
-   ```
-2. **Pull updates on another device:**
-   ```bash
-   cd ~/.config/nvim
-   git pull --rebase
-   ```
-   Then start/restart Neovim and run `:lua vim.pack.update(nil, { target = "lockfile" })` if `nvim-pack-lock.json` changed.
-3. **Everyday change & commit workflow:**
-   ```bash
-   cd ~/.config/nvim
-   git status                         # Verify no untracked logs or secret files
-   git diff                           # Inspect exact line changes
-   git add init.lua lua/ nvim-pack-lock.json README.md .gitignore
-   git diff --cached                  # Review staged changes before committing
-   git commit -m "Describe your change clearly"
-   git push
-   ```
-4. **Resolving merge conflicts:**
-   - Pull with `git pull --rebase` (or `git pull`).
-   - Open conflicted files in Neovim (`<leader>pm` picks modified Git files, or `<leader>gg` opens Fugitive) and use `<leader>gd` (`:Gvdiffsplit`) to inspect base/ours/theirs splits.
-   - If `nvim-pack-lock.json` conflicts, keep the version matching your desired plugin state, then run `:restart` and `:lua vim.pack.update(nil, { target = "lockfile" })`.
-   - Stage resolved files (`git add <file>`) and finish with `git rebase --continue` (or `git commit`).
-5. **Pre-push security hygiene:**
-   - Never use `git add -A` blindly without checking `git status` first.
-   - Confirm `.gitignore` excludes `nvim.log`, `*.log`, `Session.vim`, `.env*`, `*.key`, `*.pem`.
-   - Run `gitleaks detect --source ~/.config/nvim --verbose` before pushing.
-
----
-
-## 12. Troubleshooting Handbook
-
-| Symptom | Likely Cause | Diagnostic Command | Solution |
-| :--- | :--- | :--- | :--- |
-| **Neovim fails to start / Lua error on startup** | Syntax error in a Lua module, missing plugin on disk, or Neovim < 0.12 | `nvim -V1` or `:messages` | Inspect error traceback; start cleanly with `nvim --clean` to edit broken file; verify `nvim --version >= 0.12.0` |
-| **Plugin fails to load / missing dependency** | Interrupted clone, offline first launch, or missing `git` | `:checkhealth vim.pack`, `:messages` | Ensure `git` is installed and internet is up; delete broken folder in `~/.local/share/nvim/site/pack/core/opt/` and restart Neovim |
-| **MiniFiles (`-`) not working** | `mini.nvim` not installed or `netrw` interference | `:lua =_G.MiniFiles`, `:messages` | Ensure `vim.pack` installed `mini.nvim` (`:PackUpdate mini.nvim`); check `:checkhealth` |
-| **MiniPick (`<leader>pf` / `<leader>pg`) slow or failing** | Missing `ripgrep` (`rg`) or `fd` | `:ProductivityHealth`, `command -v rg fd` | `sudo pacman -S --needed ripgrep fd` |
-| **Keymaps not working** | Leader timing, conflicting mapping, or mode mismatch | `:verbose map <leader>f` or `<leader>pk` | Run `:verbose map <key>` to see which file/line owns the mapping; remember `<leader>` is `<Space>` |
-| **LSP not attaching to buffer** | Binary missing from `PATH`, wrong filetype, or server not enabled | `:LspExtraStatus`, `:checkhealth vim.lsp`, `:set ft?` | Install binary (`pacman`/AUR/`:Mason`), verify project root marker (`pom.xml`, `.git`, etc.), or enable server in `lua/lsp.lua`; run `:LspExtraEnable` |
-| **Completion menu missing** | `mini.completion` not active or LSP server not attached | `:LspExtraStatus`, `:lua =_G.MiniCompletion` | Verify an LSP client is attached; use `<C-n>` / `<C-p>` or `<CR>` when popup menu item is selected |
-| **Go to definition (`gd`) failing** | No LSP attached, project unindexed, or missing `compile_commands.json` / `rust-src` | `:LspExtraStatus`, `:LspInfo` (or `:checkhealth vim.lsp`) | Ensure project root is detected (`:ProjectRoot`), generate `compile_commands.json` for C++, or install `rust-src` for Rust |
-| **Formatting (`<leader>f`) not working** | External CLI formatter missing and no formatting LSP attached; or Visual selection on non-range formatter | `:FormatInfo`, `:ProductivityHealth` | Install the expected formatter (`clang-format`, `stylua`, `ruff`, `prettier`, `google-java-format`, `sqlfluff`); use Normal mode `<leader>f` for full-buffer formatters |
-| **Treesitter parser missing / no highlighting** | Missing `tree-sitter-cli` (`>= 0.26.1`), `gcc`/`clang`, `tar`, or `curl` | `:checkhealth nvim-treesitter` | `sudo pacman -S --needed tree-sitter-cli gcc tar curl`, then restart Neovim or run `:TSInstall <lang>` |
-| **Java (`jdtls`) errors or fails to attach** | Wrong `JAVA_HOME`, missing `jdtls`, or corrupted JDT workspace cache | `:LspExtraStatus`, `:checkhealth vim.lsp` | Install `jdk-openjdk` + `jdtls`; set `export JAVA_HOME=/usr/lib/jvm/default`; clear `~/.cache/jdtls` if project import is stuck |
-| **`sqls` errors** | Missing/invalid `~/.config/sqls/config.yml` or unreachable DB | `:LspExtraStatus`, `:messages` | Verify `sqls` binary and local `~/.config/sqls/config.yml` syntax/credentials without committing secrets |
-| **`clangd` errors on C++ headers/flags** | Missing `compile_commands.json` or non-default C++ standard | `:LspExtraStatus`, `clangd --version` | Export `compile_commands.json` via CMake or add `CompileFlags: { Add: [-std=c++20] }` in `.clangd` |
-| **Terminal (`<leader>th`) issues** | Shell exit error or stuck running job when closing | `:messages`, `<leader>tp` | Use `<C-\><C-\>` to exit Terminal mode, `<A-h/j/k/l>` to move windows, `:TermClose!` to force-close a stuck terminal |
-| **Git (`<leader>gp` / `<leader>gg`) issues** | Not inside a Git repository or `git` missing | `:ProductivityHealth`, `git status` | Initialize/open a valid Git repo; run `:ProductivityHealth` |
-| **Session restore issues** | Session not saved yet for current project root | `<leader>Sp` (`:SessionPick`), `:ProjectRoot` | Save first with `<leader>Ss` (`:SessionSave`); sessions are keyed by `<project>__<sha256>.vim` in `~/.local/share/nvim/sessions` |
-| **Startup performance problems** | Slow LSP startup or large file folding/Treesitter | `nvim --startuptime /tmp/startup.log` | Inspect `/tmp/startup.log`; note `folding.lua` already degrades `>100 KB` to indent and `>1 MB` to manual folding |
-| **`nvim.log` error: `tempdir root has invalid permissions (40777): /tmp/nvim.<user>`** | `/tmp/nvim.<user>` created with world-writable permissions (`0777`) | `ls -ld /tmp/nvim.*` | Run `chmod 700 /tmp/nvim.<your-username>` (or remove stale dir when Neovim is closed so Neovim recreates it with `0700`) |
-| **`<leader>eb` does not select indent block** | `editing.lua` maps `select_code_block()` to `vii`, whereas `mini.ai` registers indent under `iI` | Inspect `lua/productivity/editing.lua` | Use `viI` / `vaI` directly until `select_code_block()` is updated to `viI` |
-
----
-
-## 13. Backup and Recovery
-
-### Create a Full Backup
-
-```bash
-TS=$(date +%Y%m%d-%H%M%S)
-mkdir -p ~/nvim-backups/$TS
-cp -a ~/.config/nvim ~/nvim-backups/$TS/config-nvim
-[ -e ~/.local/share/nvim ] && cp -a ~/.local/share/nvim ~/nvim-backups/$TS/share-nvim
-[ -e ~/.local/state/nvim ] && cp -a ~/.local/state/nvim ~/nvim-backups/$TS/state-nvim
-```
-
-### Restore Configuration from Backup
-
-```bash
-rm -rf ~/.config/nvim
-cp -a ~/nvim-backups/<timestamp>/config-nvim ~/.config/nvim
-```
-
-### Recover from a Broken Plugin Update
-
-```bash
-cd ~/.config/nvim
-git checkout HEAD -- nvim-pack-lock.json
-```
-
-Then open Neovim and run:
-
-```vim
-:lua vim.pack.update(nil, { offline = true, target = "lockfile" })
-```
-
-Confirm with `:w` and restart (`<leader>re`).
-
-### Reset Plugin Installations Safely (Without Touching Your Config)
-
-If `~/.local/share/nvim/site/pack/core/opt` becomes corrupted:
-
-```bash
-mv ~/.local/share/nvim/site/pack/core/opt ~/.local/share/nvim/site/pack/core/opt.broken.$(date +%Y%m%d-%H%M%S)
-nvim
-```
-
-`vim.pack` will cleanly re-clone every plugin at the exact revisions in `nvim-pack-lock.json`.
-
-### Avoid Losing Custom Changes
-
-- Never delete `~/.config/nvim` before committing (`git commit`) or copying a backup.
-- Check `git -C ~/.config/nvim status` and `git -C ~/.config/nvim diff` before pulling or resetting.
-
----
-
-## 14. Customization Guide
-
-### Where to Modify Each Part
-
-| What You Want to Change | File to Edit | Notes / Pattern |
-| :--- | :--- | :--- |
-| **Core editor options** | [`lua/options.lua`](lua/options.lua) | Set `vim.opt.*` (tabs, wrap, scrolloff, clipboard) |
-| **General keymaps** | [`lua/keymaps.lua`](lua/keymaps.lua) | Use `vim.keymap.set(mode, lhs, rhs, { desc = "..." })` |
-| **Plugins & `mini.*` core setup** | [`lua/pack.lua`](lua/pack.lua) | Add plugins to `vim.pack.add({ ... })` and configure below |
-| **Pack user commands** | [`lua/commands.lua`](lua/commands.lua) | Add `vim.pack` wrapper commands |
-| **Treesitter parsers** | [`lua/treesitter.lua`](lua/treesitter.lua) | Add parser names to `ensure_installed` |
-| **Always-enabled LSPs & Mason** | [`lua/lsp.lua`](lua/lsp.lua) | Add `vim.lsp.config(name, opts)` and `vim.lsp.enable({ ... })` |
-| **Optional/conditional LSPs** | [`lua/productivity/lsp_extra.lua`](lua/productivity/lsp_extra.lua) | Add `{ bin = "...", config = {...} }` to `M.config.servers` |
-| **Formatters & format-on-save** | [`lua/productivity/formatting.lua`](lua/productivity/formatting.lua) | Edit `FORMATTERS` / `formatters_by_ft` or pass options via `productivity.setup()` |
-| **Productivity module options / disable a module** | [`init.lua`](init.lua#L11) | Pass options table to `require("productivity").setup({ ... })` |
-| **CP / language-specific overrides** | `after/ftplugin/<ft>.lua` (create if desired) | Automatically loaded by Neovim for that filetype without cluttering `init.lua` |
-
-### Examples Following This Architecture
-
-#### Disable or Configure Productivity Modules in `init.lua`
-
-```lua
-require("productivity").setup({
-    formatting = {
-        format_on_save = true, -- Enable globally if desired
-        timeout_ms = 3000,
-    },
-    session = {
-        autowrite = false,
-    },
-    -- Disable any single module by setting it to false:
-    -- folding = false,
-})
-```
-
-#### Add TypeScript Language Server (`ts_ls`) in `lua/lsp.lua`
-
-```lua
-vim.lsp.enable({
-    "lua_ls",
-    "marksman",
-    "gopls",
-    "rust_analyzer",
-    "ts_ls",
-})
-```
-
-#### Add a C++ Competitive Programming Template Safely (Optional Enhancement)
-
-Create `~/.config/nvim/after/ftplugin/cpp.lua` (not currently present in the repo) if you want a buffer-local mapping or `:CppTemplate` command without touching `lua/keymaps.lua`:
-
-```lua
--- Example ~/.config/nvim/after/ftplugin/cpp.lua
-vim.opt_local.makeprg = "g++ -std=c++20 -O2 -Wall -Wextra -Wshadow -o %:r %"
-```
-
----
-
-## 15. Maintenance Checklist
-
-### New Device Checklist
-- [ ] Install Arch system dependencies (`neovim`, `git`, `ripgrep`, `fd`, `unzip`, `tar`, `curl`, `base-devel`, `tree-sitter-cli`, clipboard tool)
-- [ ] Clone config to `~/.config/nvim`
-- [ ] Install language servers & formatters (`pacman`, AUR, `pipx`, `npm`, `go`, or `:Mason`)
-- [ ] Launch `nvim`, let `vim.pack` & Treesitter finish, then `:restart`
-- [ ] Verify `:ProductivityHealth`, `:LspExtraStatus`, `:FormatInfo`, `:checkhealth`
-
-### Plugin Update Checklist
-- [ ] Run `:PackUpdate` (or `:PackUpdate <name>`)
-- [ ] Review diff in confirmation tab; press `:w` to accept or `:q` to abort
-- [ ] Run `:restart` and test basic workflows (`-`, `<leader>pf`, `<leader>f`, `<leader>gg`)
-- [ ] Commit updated `nvim-pack-lock.json`
-
-### Adding a Language Checklist
-- [ ] Install compiler/runtime, LSP server, and formatter
-- [ ] Add Treesitter parser name to `ensure_installed` in `lua/treesitter.lua`
-- [ ] Enable LSP in `lua/lsp.lua` or `lua/productivity/lsp_extra.lua`
-- [ ] Add formatter in `lua/productivity/formatting.lua` if not already mapped
-- [ ] Test with `:LspExtraStatus`, `:FormatInfo`, and `<leader>f`
-
-### Adding a Plugin Checklist
-- [ ] Add repository URL/table to `vim.pack.add({ ... })` in `lua/pack.lua`
-- [ ] Add `setup()` and documented keymaps without colliding with existing mappings
-- [ ] Restart Neovim (`<leader>re`) and verify `nvim-pack-lock.json` updated
-
-### Pre-Commit & Security Checklist
-- [ ] Run `git status` and `git diff` — ensure no `.log`, `Session.vim`, `.env`, keys, or personal paths are staged
-- [ ] Run `gitleaks detect --source ~/.config/nvim --verbose` (or `gitleaks git ~/.config/nvim`)
-- [ ] Verify `nvim-pack-lock.json` is tracked and valid JSON
-- [ ] Verify `README.md` shortcuts match source files if keymaps changed
-- [ ] Commit and push cleanly
+   3. Restart Neovim and run `:checkhealth vim.pack`. The configuration's lockfile records the plugin revision that should be used. If the plugin still fails, see [Reset Plugin Installations Safely](#reset-plugin-installations-safely-without-touching-your-config).
