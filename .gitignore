@@ -1,0 +1,26 @@
+# Neovim runtime and crash logs
+nvim.log
+*.log
+
+# Local session files written inside the config directory
+Session.vim
+
+# Editor swap, backup, and temporary files
+*.swp
+*.swo
+*.swn
+*.tmp
+*.bak
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Secrets, environment files, and private keys
+.env
+.env.*
+*.pem
+*.key
+*.secret
+credentials.json
